@@ -5,7 +5,7 @@
 <title>Monster Fighter — Nightfall Duel Online</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080412">
-<meta name="mf-build" content="nightfall-mobile-fit-2026-12-18-02">
+<meta name="mf-build" content="nightfall-mobile-fit-v3-2026-12-18">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -475,7 +475,7 @@ const R = [
 ];
 
 const LV = [['Facile',.7,.4,.3],['Normale',.4,.2,.6],['Difficile',.2,.08,.85],['Incubo',.08,0,1]];
-const VIEW_W=800, WORLD_W=1200, WORLD_H=750; let VIEW_H=500;
+let VIEW_W=800; const WORLD_W=1200, WORLD_H=750; let VIEW_H=500;
 let camera={x:0,y:0};
 const MAPS = [
  ['Cimitero','#26302b','#77748b',['4,3M','5,3M','6,3M','9,2M','10,2M','15,3M','16,3M','18,5B','7,7M','8,7M','11,8M','12,8M','16,9M','17,9M','4,11M','5,11M','19,11B','20,11M','10,12B','13,5B']],
@@ -1556,28 +1556,34 @@ function resizeArenaCanvas(){
   const canvas=$('c'), game=$('game');
   const isMobile=matchMedia('(max-width:900px) and (hover:none)').matches;
   if(isMobile){
-    // Usa il viewport effettivamente visibile dopo fullscreen/orientamento, non le dimensioni
-    // iniziali della pagina. Il rapporto del canvas viene mantenuto uguale al riquadro visibile.
+    // Mantiene almeno l'inquadratura originale 800x500 e allarga il campo di gioco
+    // sui telefoni panoramici, invece di ridurre l'altezza e tagliare il campo visivo.
     const vv=window.visualViewport;
     let width=Math.max(1,vv?vv.width:window.innerWidth);
     let height=Math.max(1,vv?vv.height:window.innerHeight);
     const rect=game.getBoundingClientRect();
     if(game.classList.contains('on')&&rect.width>0&&rect.height>0){
-      width=rect.width;height=rect.height;
+      width=rect.width;
+      height=rect.height;
     }
-    const ratio=width/Math.max(1,height);
-    if(ratio>1.05){
-      VIEW_H=Math.min(WORLD_H,VIEW_W/ratio);
-    }else{
-      // In verticale mostriamo l'avviso di rotazione; evitiamo di comprimere l'arena.
-      VIEW_H=500;
+    const ratio=Math.max(1.05,width/Math.max(1,height));
+    const baseWidth=800, baseHeight=500;
+    VIEW_H=Math.min(WORLD_H,Math.max(baseHeight,baseWidth/ratio));
+    VIEW_W=Math.min(WORLD_W,Math.round(VIEW_H*ratio));
+    // Se il mondo finisce in larghezza, riduce lievemente l'altezza per non deformare il canvas.
+    if(VIEW_W>=WORLD_W){
+      VIEW_W=WORLD_W;
+      VIEW_H=Math.min(VIEW_H,VIEW_W/ratio);
     }
   }else{
+    VIEW_W=800;
     VIEW_H=500;
   }
-  const height=Math.max(1,Math.round(VIEW_H*2));
-  if(canvas.width!==VIEW_W*2||canvas.height!==height){
-    canvas.width=VIEW_W*2;canvas.height=height;
+  const canvasWidth=Math.max(1,Math.round(VIEW_W*2));
+  const canvasHeight=Math.max(1,Math.round(VIEW_H*2));
+  if(canvas.width!==canvasWidth||canvas.height!==canvasHeight){
+    canvas.width=canvasWidth;
+    canvas.height=canvasHeight;
   }
   main.setTransform(2,0,0,2,0,0);
   if(camera){
