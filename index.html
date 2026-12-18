@@ -315,11 +315,13 @@ html:fullscreen body{padding:0!important}
     min-width:48px;min-height:48px;font-size:clamp(10px,1.8dvh,15px);margin:0;
   }
   #game #pad>button{
-    top:max(8px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 48px);
+    top:max(8px,env(safe-area-inset-top));
+    right:max(102px,calc(env(safe-area-inset-right) + 100px));
     margin:0;padding:7px 9px;font-size:9px;pointer-events:auto;
   }
   #fullscreenBtn{
-    top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+    top:max(8px,env(safe-area-inset-top));
+    right:max(54px,calc(env(safe-area-inset-right) + 52px));
     width:38px;height:36px;font-size:20px;
   }
   #game #combatHint{
