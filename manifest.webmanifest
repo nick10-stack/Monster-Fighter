@@ -1,0 +1,23 @@
+{
+  "name": "Monster Fighter — Nightfall Duel Online",
+  "short_name": "Monster Fighter",
+  "description": "Arena di combattimento con mostri e duelli privati 1 contro 1.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "landscape",
+  "background_color": "#080412",
+  "theme_color": "#080412",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
