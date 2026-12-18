@@ -276,6 +276,63 @@ html:fullscreen body{padding:0!important}
 }
 </style>
 
+<style id="universal-mobile-fit">
+/* Universal mobile fit: render the entire arena inside the real visible landscape viewport. */
+@media (max-width:900px) and (hover:none){
+  html,body{
+    width:100%;height:100%;height:100dvh;min-height:100dvh;
+    margin:0;padding:0!important;overflow:hidden;overscroll-behavior:none;
+  }
+  #game.s.on{
+    position:fixed;inset:0;width:100vw;height:100dvh;min-height:100dvh;
+    max-width:none;margin:0;padding:0;overflow:hidden;box-sizing:border-box;
+  }
+  #game #c{
+    position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+    display:block;object-fit:fill;border:0;border-radius:0;box-shadow:none;touch-action:none;
+  }
+  #game #pad{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;pointer-events:none}
+  #game #joy{
+    left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));
+    width:min(19dvh,19vw,112px);height:min(19dvh,19vw,112px);pointer-events:auto;
+  }
+  #game #knob{width:42%;height:42%;left:29%;top:29%;margin:0}
+  #game #aimWrap{
+    right:calc(min(19dvh,19vw,112px) + min(13dvh,8vw,78px) + 22px);
+    bottom:max(8px,env(safe-area-inset-bottom));
+    width:min(19dvh,19vw,112px);gap:3px;pointer-events:none;
+  }
+  #game #aimWrap>span{font-size:clamp(7px,1.45dvh,10px);white-space:nowrap}
+  #game #aimJoy{width:100%;height:auto;aspect-ratio:1/1;pointer-events:auto;touch-action:none}
+  #game #aimKnob{width:42%;height:42%;left:29%;top:29%;margin:0}
+  #game #atk{display:none!important}
+  #game #pad .actions{
+    position:absolute;right:max(8px,env(safe-area-inset-right));bottom:50%;
+    transform:translateY(50%);display:flex;flex-direction:column;gap:0;pointer-events:auto;
+  }
+  #game #pad #sup{
+    width:min(13dvh,8vw,72px);height:min(13dvh,8vw,72px);
+    min-width:48px;min-height:48px;font-size:clamp(10px,1.8dvh,15px);margin:0;
+  }
+  #game #pad>button{
+    top:max(8px,env(safe-area-inset-top));right:calc(max(8px,env(safe-area-inset-right)) + 48px);
+    margin:0;padding:7px 9px;font-size:9px;pointer-events:auto;
+  }
+  #fullscreenBtn{
+    top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+    width:38px;height:36px;font-size:20px;
+  }
+  #game #combatHint{
+    left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));
+    gap:4px;max-width:calc(100% - 225px);font-size:clamp(6px,1.15dvh,9px);
+  }
+  #game #combatHint span{padding:4px 5px}
+}
+@media (max-width:900px) and (hover:none) and (orientation:portrait){
+  #game #rotateHint{display:flex}
+}
+</style>
+
 </head>
 <body>
 <button id="sndBtn" title="Audio">🔊</button>
@@ -1105,7 +1162,7 @@ function title(){
   X=main;
 }
 
-function go(id){ sfxClick(); document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id==id)); document.body.classList.toggle('combat-active',id==='game'); scrollTo(0,0); }
+function go(id){ sfxClick(); document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id==id)); document.body.classList.toggle('combat-active',id==='game'); scrollTo(0,0); if(id==='game')requestAnimationFrame(()=>requestAnimationFrame(resizeArenaCanvas)); }
 function lobby(){
   if(net.ws)closeNet(true);
   state='menu';const r=R[me],a=r[8],rar=getRarity(r),power=getPower(r);
@@ -1353,64 +1410,6 @@ function drawF(f){
 
 function loop(now){
   const dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;
-/* Immersive mode: user-initiated fullscreen plus installable home-screen app. */
-(()=>{
-  const fsButton=$('fullscreenBtn');
-  const hint=$('fullscreenHint');
-  if(!fsButton)return;
-  let hintTimer=null;
-  function showHint(){
-    if(!hint)return;
-    hint.hidden=false;
-    clearTimeout(hintTimer);
-    hintTimer=setTimeout(()=>{hint.hidden=true;},6500);
-  }
-  function isFullscreen(){
-    return !!(document.fullscreenElement||document.webkitFullscreenElement);
-  }
-  function syncButton(){
-    const active=isFullscreen();
-    fsButton.textContent=active?'⤢':'⛶';
-    fsButton.title=active?'Esci dallo schermo intero':'Attiva schermo intero';
-    fsButton.setAttribute('aria-label',fsButton.title);
-  }
-  async function enterFullscreen(){
-    const root=document.documentElement;
-    if(root.requestFullscreen){
-      await root.requestFullscreen({navigationUI:'hide'});
-    }else if(root.webkitRequestFullscreen){
-      root.webkitRequestFullscreen();
-    }else{
-      showHint();
-      return;
-    }
-    try{
-      if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
-    }catch(_){}
-    syncButton();
-  }
-  fsButton.addEventListener('click',async()=>{
-    try{
-      if(isFullscreen()){
-        if(document.exitFullscreen)await document.exitFullscreen();
-        else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-        try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(_){}
-      }else{
-        await enterFullscreen();
-      }
-    }catch(_){
-      showHint();
-    }
-    syncButton();
-  });
-  document.addEventListener('fullscreenchange',syncButton);
-  document.addEventListener('webkitfullscreenchange',syncButton);
-  syncButton();
-  if('serviceWorker' in navigator && location.protocol==='https:'){
-    window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}),{once:true});
-  }
-})();
-
 requestAnimationFrame(loop);
   if(state=='menu'){return}
   if(state=='fight'){
@@ -1551,22 +1550,41 @@ aimJoy.addEventListener('pointercancel',()=>finishAimStick(true));
 aimJoy.addEventListener('lostpointercapture',()=>finishAimStick(true));
 
 function resizeArenaCanvas(){
-  const canvas=$('c');
-  const mobileLandscape=matchMedia('(max-width:900px) and (hover:none)').matches&&innerWidth>innerHeight;
-  if(mobileLandscape){
-    // Segue il rapporto reale del telefono: evita di tagliare l'arena sui display panoramici.
-    const ratio=Math.max(1.2,Math.min(3,innerWidth/Math.max(1,innerHeight)));
-    VIEW_H=Math.min(WORLD_H,VIEW_W/ratio);
-  } else {
+  const canvas=$('c'), game=$('game');
+  const isMobile=matchMedia('(max-width:900px) and (hover:none)').matches;
+  if(isMobile){
+    // Usa il viewport effettivamente visibile dopo fullscreen/orientamento, non le dimensioni
+    // iniziali della pagina. Il rapporto del canvas viene mantenuto uguale al riquadro visibile.
+    const vv=window.visualViewport;
+    let width=Math.max(1,vv?vv.width:window.innerWidth);
+    let height=Math.max(1,vv?vv.height:window.innerHeight);
+    const rect=game.getBoundingClientRect();
+    if(game.classList.contains('on')&&rect.width>0&&rect.height>0){
+      width=rect.width;height=rect.height;
+    }
+    const ratio=width/Math.max(1,height);
+    if(ratio>1.05){
+      VIEW_H=Math.min(WORLD_H,VIEW_W/ratio);
+    }else{
+      // In verticale mostriamo l'avviso di rotazione; evitiamo di comprimere l'arena.
+      VIEW_H=500;
+    }
+  }else{
     VIEW_H=500;
   }
   const height=Math.max(1,Math.round(VIEW_H*2));
-  if(canvas.width!==VIEW_W*2||canvas.height!==height){canvas.width=VIEW_W*2;canvas.height=height;}
+  if(canvas.width!==VIEW_W*2||canvas.height!==height){
+    canvas.width=VIEW_W*2;canvas.height=height;
+  }
   main.setTransform(2,0,0,2,0,0);
-  if(camera){camera.x=Math.max(0,Math.min(WORLD_W-VIEW_W,camera.x));camera.y=Math.max(0,Math.min(WORLD_H-VIEW_H,camera.y));}
+  if(camera){
+    camera.x=Math.max(0,Math.min(WORLD_W-VIEW_W,camera.x));
+    camera.y=Math.max(0,Math.min(WORLD_H-VIEW_H,camera.y));
+  }
 }
 window.addEventListener('resize',resizeArenaCanvas,{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(resizeArenaCanvas,120),{passive:true});
+window.addEventListener('orientationchange',()=>setTimeout(resizeArenaCanvas,80),{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>requestAnimationFrame(resizeArenaCanvas),{passive:true});
 resizeArenaCanvas();lobby();
 $('createRoomBtn').addEventListener('click',createDuelRoom);
 $('joinRoomBtn').addEventListener('click',joinDuelRoom);
@@ -1577,6 +1595,63 @@ $('copyRoomCodeBtn').addEventListener('click',async()=>{
   catch(_){duelStatus('Il codice è '+code+'. Selezionalo e copialo manualmente.');}
 });
 $('roomCodeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)});
+/* Immersive mode setup: register once, never from the animation loop. */
+(()=>{
+  const fsButton=$('fullscreenBtn');
+  const hint=$('fullscreenHint');
+  if(!fsButton)return;
+  let hintTimer=null;
+  function showHint(){
+    if(!hint)return;
+    hint.hidden=false;
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>{hint.hidden=true;},8000);
+  }
+  function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+  function syncButton(){
+    const active=isFullscreen();
+    fsButton.textContent=active?'⤢':'⛶';
+    fsButton.title=active?'Esci dallo schermo intero':'Attiva schermo intero';
+    fsButton.setAttribute('aria-label',fsButton.title);
+    document.documentElement.classList.toggle('mf-fullscreen',active);
+    scheduleArenaResize();
+  }
+  function scheduleArenaResize(){
+    requestAnimationFrame(()=>requestAnimationFrame(resizeArenaCanvas));
+  }
+  async function enterFullscreen(){
+    const root=document.documentElement;
+    if(root.requestFullscreen) await root.requestFullscreen({navigationUI:'hide'});
+    else if(root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+    else {showHint();return;}
+    // Orientation lock is a best effort: support varies by browser/device.
+    try{
+      if(screen.orientation&&screen.orientation.lock) await screen.orientation.lock('landscape');
+    }catch(_){}
+    scheduleArenaResize();
+    syncButton();
+  }
+  fsButton.addEventListener('click',async()=>{
+    try{
+      if(isFullscreen()){
+        if(document.exitFullscreen) await document.exitFullscreen();
+        else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+        try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(_){}
+      }else await enterFullscreen();
+    }catch(_){showHint();}
+    syncButton();
+  });
+  document.addEventListener('fullscreenchange',syncButton);
+  document.addEventListener('webkitfullscreenchange',syncButton);
+  window.addEventListener('orientationchange',scheduleArenaResize,{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',scheduleArenaResize,{passive:true});
+  }
+  syncButton();
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}),{once:true});
+  }
+})();
 requestAnimationFrame(loop);
 </script>
 </body>
