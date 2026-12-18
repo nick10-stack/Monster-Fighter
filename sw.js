@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='monster-fighter-shell-v2-lobby-fix';
+const CACHE='monster-fighter-shell-v3-dynamic-joysticks';
 const PRECACHE=['/','/manifest.webmanifest','/icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE)).then(()=>self.skipWaiting()));
