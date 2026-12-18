@@ -336,6 +336,69 @@ html:fullscreen body{padding:0!important}
 }
 </style>
 
+
+<style id="lobby-scroll-and-touch-zones">
+/* Lobby mobile: la pagina può scorrere; il blocco dello scroll viene applicato solo durante la partita. */
+@media (max-width:900px) and (hover:none){
+  html,body{
+    width:100%;height:auto!important;min-height:100dvh;
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+  }
+  html.combat-active,body.combat-active{
+    height:100dvh!important;min-height:100dvh;overflow:hidden!important;
+    overscroll-behavior:none;
+  }
+  body:not(.combat-active){-webkit-overflow-scrolling:touch}
+  #lobby.s.on{
+    display:block;width:100%;max-width:none;min-height:100dvh;
+    margin:0;padding:max(10px,env(safe-area-inset-top)) 0 24px;
+    box-sizing:border-box;
+  }
+  #lobby .home-shell{
+    width:min(1240px,calc(100% - 28px));
+    margin-left:auto;margin-right:auto;
+  }
+  /* Le due levette mantengono il disegno circolare, ma accettano il dito in un'area quadrata più ampia. */
+  #game #joy,#game #aimJoy{overflow:visible}
+  #game #joy::before,#game #aimJoy::before{
+    content:"";position:absolute;left:50%;top:50%;
+    width:clamp(154px,28dvh,184px);height:clamp(154px,28dvh,184px);
+    transform:translate(-50%,-50%);border-radius:18px;
+    background:transparent;pointer-events:auto;touch-action:none;z-index:0;
+  }
+  #game #joy #knob,#game #aimJoy #aimKnob{z-index:1}
+}
+@media (max-width:900px) and (hover:none) and (orientation:landscape){
+  #lobby .home-topbar{height:58px}
+  #lobby .home-hero{
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+    align-items:center;gap:14px;min-height:0;padding:14px 0;
+  }
+  #lobby .home-copy{padding:0}
+  #lobby .home-copy h1{font-size:clamp(38px,6.6vw,58px);margin:12px 0 10px}
+  #lobby .home-lead{font-size:11px;line-height:1.45;margin-bottom:9px}
+  #lobby #hero-meta{margin:8px 0 10px;gap:5px}
+  #lobby .hero-stat{padding:7px 8px}
+  #lobby .hero-stat small{margin-bottom:4px}
+  #lobby .hero-stat strong{font-size:12px}
+  #lobby .home-actions{gap:7px}
+  #lobby .home-play{min-height:52px;min-width:0;padding:7px 10px}
+  #lobby .home-play b{font-size:13px}
+  #lobby .home-archive{min-height:48px;padding:0 10px}
+  #lobby .home-options{margin-top:8px}
+  #lobby .home-options button{padding:7px 8px;font-size:9px}
+  #lobby #hero.hero-showcase{height:clamp(210px,58dvh,340px);min-height:210px;max-height:none}
+  #lobby .quick-roster-section{padding:10px 0 4px}
+  #lobby .quick-card{height:76px}
+  #lobby .home-footer{padding-top:12px;margin-top:8px}
+}
+@media (max-width:680px) and (hover:none) and (orientation:landscape){
+  #lobby .home-hero{grid-template-columns:1fr}
+  #lobby #hero.hero-showcase{height:260px;max-height:none;min-height:220px}
+}
+</style>
+
 </head>
 <body>
 <button id="sndBtn" title="Audio">🔊</button>
@@ -1165,7 +1228,7 @@ function title(){
   X=main;
 }
 
-function go(id){ sfxClick(); document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id==id)); document.body.classList.toggle('combat-active',id==='game'); scrollTo(0,0); if(id==='game')requestAnimationFrame(()=>requestAnimationFrame(resizeArenaCanvas)); }
+function go(id){ const combat=id==='game'; sfxClick(); document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id==id)); document.body.classList.toggle('combat-active',combat); document.documentElement.classList.toggle('combat-active',combat); scrollTo(0,0); if(combat)requestAnimationFrame(()=>requestAnimationFrame(resizeArenaCanvas)); }
 function lobby(){
   if(net.ws)closeNet(true);
   state='menu';const r=R[me],a=r[8],rar=getRarity(r),power=getPower(r);
