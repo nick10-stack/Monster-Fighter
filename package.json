@@ -1,0 +1,17 @@
+{
+  "name": "monster-fighter-nightfall",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Monster Fighter Nightfall game and private 1v1 WebSocket room server",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
