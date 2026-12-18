@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <title>Monster Fighter — Nightfall Duel Online</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080412">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Monster Fighter">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 body{margin:0;background:radial-gradient(circle at 50% 20%,#4c1f7a,#080412 75%) fixed;background-color:#080412;color:#fff;font:bold 16px system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none;overflow-x:hidden}
@@ -238,9 +245,42 @@ body.combat-active::after{display:none!important;}
 }
 </style>
 
+
+<style id="immersive-screen-mode">
+#fullscreenBtn{
+  position:fixed;top:max(10px,env(safe-area-inset-top));right:62px;z-index:111;
+  width:42px;height:40px;margin:0;padding:0;border-radius:11px;
+  display:grid;place-items:center;font-size:23px;line-height:1;
+  background:#0a1020ed;border:1px solid #ffffff55;border-bottom:3px solid #000;
+  box-shadow:0 4px 14px #000b;touch-action:manipulation
+}
+#fullscreenBtn:active{transform:translateY(1px)}
+#fullscreenHint{
+  position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 52px));right:10px;z-index:112;
+  max-width:min(330px,calc(100vw - 20px));padding:12px 14px;border:1px solid #ffd16e88;
+  border-radius:12px;background:#090d18f2;color:#fff;font:600 12px/1.5 system-ui;
+  text-align:left;box-shadow:0 8px 28px #000b
+}
+#fullscreenHint[hidden]{display:none}
+html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden;background:#05070d}
+html:fullscreen body{padding:0!important}
+@media (max-width:900px) and (hover:none){
+  #fullscreenBtn{top:max(9px,env(safe-area-inset-top));right:62px;width:40px;height:38px;font-size:22px}
+  #game #pad>button{right:110px!important}
+}
+@media (max-width:900px) and (hover:none) and (orientation:landscape){
+  #game #combatHint{max-width:calc(100% - 205px)!important}
+}
+@media (display-mode: fullscreen){
+  #fullscreenBtn{background:#080b16cc}
+}
+</style>
+
 </head>
 <body>
 <button id="sndBtn" title="Audio">🔊</button>
+<button id="fullscreenBtn" type="button" title="Attiva schermo intero" aria-label="Attiva schermo intero">⛶</button>
+<div id="fullscreenHint" role="status" aria-live="polite" hidden>Per giocare senza le barre di Chrome: apri il menu ⋮ e scegli <b>Installa app</b> oppure <b>Aggiungi a schermata Home</b>.</div>
 
 <div class="s on" id="lobby">
   <div class="home-shell">
@@ -1312,7 +1352,66 @@ function drawF(f){
 }
 
 function loop(now){
-  const dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;requestAnimationFrame(loop);
+  const dt=Math.min(.033,(now-last)/1000||0);last=now;t+=dt;
+/* Immersive mode: user-initiated fullscreen plus installable home-screen app. */
+(()=>{
+  const fsButton=$('fullscreenBtn');
+  const hint=$('fullscreenHint');
+  if(!fsButton)return;
+  let hintTimer=null;
+  function showHint(){
+    if(!hint)return;
+    hint.hidden=false;
+    clearTimeout(hintTimer);
+    hintTimer=setTimeout(()=>{hint.hidden=true;},6500);
+  }
+  function isFullscreen(){
+    return !!(document.fullscreenElement||document.webkitFullscreenElement);
+  }
+  function syncButton(){
+    const active=isFullscreen();
+    fsButton.textContent=active?'⤢':'⛶';
+    fsButton.title=active?'Esci dallo schermo intero':'Attiva schermo intero';
+    fsButton.setAttribute('aria-label',fsButton.title);
+  }
+  async function enterFullscreen(){
+    const root=document.documentElement;
+    if(root.requestFullscreen){
+      await root.requestFullscreen({navigationUI:'hide'});
+    }else if(root.webkitRequestFullscreen){
+      root.webkitRequestFullscreen();
+    }else{
+      showHint();
+      return;
+    }
+    try{
+      if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+    }catch(_){}
+    syncButton();
+  }
+  fsButton.addEventListener('click',async()=>{
+    try{
+      if(isFullscreen()){
+        if(document.exitFullscreen)await document.exitFullscreen();
+        else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+        try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();}catch(_){}
+      }else{
+        await enterFullscreen();
+      }
+    }catch(_){
+      showHint();
+    }
+    syncButton();
+  });
+  document.addEventListener('fullscreenchange',syncButton);
+  document.addEventListener('webkitfullscreenchange',syncButton);
+  syncButton();
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}),{once:true});
+  }
+})();
+
+requestAnimationFrame(loop);
   if(state=='menu'){return}
   if(state=='fight'){
     const mv=[J[0]+(K.r?1:0)-(K.l?1:0),J[1]+(K.d?1:0)-(K.u?1:0)];
