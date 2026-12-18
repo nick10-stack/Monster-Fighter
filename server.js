@@ -70,6 +70,21 @@ const server=http.createServer((req,res)=>{
     res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});
     return res.end(JSON.stringify({ok:true,service:'monster-fighter-duel',rooms:rooms.size,waitingRooms:waiting,activeRooms:active,connectedPlayers:clients.size}));
   }
+  const staticFiles={
+    '/manifest.webmanifest':{file:path.join(__dirname,'manifest.webmanifest'),type:'application/manifest+json; charset=utf-8'},
+    '/sw.js':{file:path.join(__dirname,'sw.js'),type:'application/javascript; charset=utf-8'},
+    '/icon.svg':{file:path.join(__dirname,'icon.svg'),type:'image/svg+xml'}
+  };
+  if(req.method==='GET'&&staticFiles[pathname]){
+    const asset=staticFiles[pathname];
+    fs.readFile(asset.file,(err,body)=>{
+      if(err){res.writeHead(404,{'content-type':'text/plain; charset=utf-8'});return res.end('Asset not found');}
+      const headers={'content-type':asset.type,'cache-control':'no-cache'};
+      if(pathname==='/sw.js')headers['service-worker-allowed']='/';
+      res.writeHead(200,headers);res.end(body);
+    });
+    return;
+  }
   if(req.method==='GET'&&(pathname==='/'||pathname==='/index.html'||pathname==='/game')){
     fs.readFile(INDEX,(err,body)=>{
       if(err){res.writeHead(500,{'content-type':'text/plain; charset=utf-8'});return res.end('Game file missing.');}
