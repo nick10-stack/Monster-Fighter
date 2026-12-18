@@ -5,7 +5,7 @@
 <title>Monster Fighter — Nightfall Duel Online</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080412">
-<meta name="mf-build" content="nightfall-mobile-lobby-controls-v1-2026-12-18">
+<meta name="mf-build" content="nightfall-dynamic-joysticks-lobby-zoom-v2-2026-12-18">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -399,6 +399,102 @@ html:fullscreen body{padding:0!important}
 }
 </style>
 
+<style id="roblox-dynamic-touch-and-lobby-zoom">
+@media (max-width:900px) and (hover:none){
+  /* Lobby: scala ridotta, con altezza naturale e scorrimento completo. */
+  #lobby.s.on{min-height:100dvh;height:auto!important;overflow:visible!important}
+  #lobby .home-shell{
+    zoom:.86;
+    width:calc((100% - 28px)/.86);
+    max-width:none;
+  }
+  /* Le aree di controllo coprono i lati inferiori: il joystick nasce sotto il dito. */
+  #game #joy{
+    position:absolute!important;left:0!important;right:auto!important;top:24%!important;bottom:0!important;
+    width:50%!important;height:76%!important;border:0!important;border-radius:0!important;
+    background:transparent!important;box-shadow:none!important;overflow:visible!important;
+    pointer-events:auto!important;touch-action:none!important;
+  }
+  #game #aimWrap{
+    position:absolute!important;left:50%!important;right:max(78px,calc(env(safe-area-inset-right) + 70px))!important;
+    top:24%!important;bottom:0!important;width:auto!important;height:auto!important;
+    display:block!important;gap:0!important;pointer-events:none!important;
+  }
+  #game #aimWrap>span{display:none!important}
+  #game #aimJoy{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;overflow:visible!important;pointer-events:auto!important;
+    touch-action:none!important;
+  }
+  #game #joy::after,#game #aimJoy::after{display:none!important}
+  #game #joy::before,#game #aimJoy::before{
+    content:"";position:absolute;left:var(--stick-x,50%);top:var(--stick-y,50%);
+    width:clamp(100px,24dvh,138px);height:clamp(100px,24dvh,138px);
+    transform:translate(-50%,-50%);border:2px solid #ffffff72;border-radius:50%;
+    background:radial-gradient(circle at 35% 28%,#ffffff35,#130d25bb 72%);
+    box-shadow:inset 0 0 18px #000b,0 0 22px #9461e855;
+    opacity:0;pointer-events:none;z-index:1;
+  }
+  #game #aimJoy::before{
+    border-color:#ffcf6a88;
+    background:radial-gradient(circle at 35% 28%,#ffe8a540,#1b111dcc 72%);
+    box-shadow:inset 0 0 18px #000b,0 0 22px #ffc45a44;
+  }
+  #game #joy.stick-active::before,#game #aimJoy.stick-active::before{opacity:1}
+  #game #joy #knob,#game #aimJoy #aimKnob{
+    position:absolute;width:clamp(38px,9dvh,48px);height:clamp(38px,9dvh,48px);
+    margin:0;left:var(--stick-x,50%);top:var(--stick-y,50%);
+    transform:translate(-50%,-50%);opacity:0;z-index:2;pointer-events:none;
+  }
+  #game #joy.stick-active #knob,#game #aimJoy.stick-active #aimKnob{opacity:1}
+}
+@media (max-width:900px) and (hover:none) and (orientation:landscape){
+  #lobby .home-shell{zoom:.76;width:calc((100% - 26px)/.76)}
+  #lobby .home-topbar{height:52px}
+  #lobby .home-hero{
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+    align-items:center;gap:10px;min-height:0;padding:9px 0 10px;
+  }
+  #lobby .home-copy{padding:0}
+  #lobby .home-copy h1{font-size:clamp(32px,5.2vw,48px);line-height:.9;margin:8px 0}
+  #lobby .home-lead{font-size:10px;line-height:1.35;margin:0 0 7px}
+  #lobby #hero-meta{margin:6px 0 8px;gap:4px}
+  #lobby .hero-stat{padding:6px}
+  #lobby .hero-stat small{font-size:7px;margin-bottom:3px}
+  #lobby .hero-stat strong{font-size:11px}
+  #lobby .home-actions{gap:6px}
+  #lobby .home-play{min-height:44px;padding:6px 8px;gap:7px}
+  #lobby .home-play .play-icon{width:26px;height:26px}
+  #lobby .home-play b{font-size:11px}
+  #lobby .home-play small{font-size:7px}
+  #lobby .home-archive{min-height:42px;padding:0 8px}
+  #lobby .home-duel{padding:8px 10px!important}
+  #lobby .home-options{margin-top:6px}
+  #lobby .home-options button{padding:6px 8px;font-size:8px}
+  #lobby #hero.hero-showcase{height:clamp(170px,47dvh,245px);min-height:170px;max-height:none}
+  #lobby .hero-art-wrap{inset:32px 0 0}
+  #lobby .quick-roster-section{padding:8px 0 3px}
+  #lobby .quick-card{height:62px}
+  #lobby .section-heading{margin-bottom:7px}
+  #lobby .section-heading h2{font-size:19px}
+  #lobby .home-footer{padding-top:8px;margin-top:6px}
+}
+@media (max-width:680px) and (hover:none) and (orientation:landscape){
+  #lobby .home-shell{zoom:.70;width:calc((100% - 24px)/.70)}
+  #lobby .home-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important}
+  #lobby #hero.hero-showcase{height:165px;min-height:165px}
+  #lobby .quick-roster{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #lobby .quick-card{height:48px}
+}
+@media (max-width:900px) and (hover:none) and (orientation:portrait){
+  #lobby .home-shell{zoom:.88;width:calc((100% - 24px)/.88)}
+  #lobby .home-hero{gap:12px;padding:14px 0}
+  #lobby .home-copy h1{font-size:clamp(40px,11vw,62px);margin:11px 0}
+  #lobby #hero.hero-showcase{height:clamp(190px,29dvh,260px);min-height:190px;max-height:none}
+  #lobby .quick-card{height:80px}
+}
+</style>
 </head>
 <body>
 <button id="sndBtn" title="Audio">🔊</button>
@@ -1394,13 +1490,17 @@ function setAimFromPoint(clientX,clientY){
   mouseClient={x:clientX,y:clientY};
 }
 function updateAimStick(e){
-  const b=aimJoy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy,lim=Math.min(b.width,b.height)*.34,l=Math.hypot(dx,dy);
-  // Il tocco al centro non cambia la direzione e non genera uno sparo accidentale.
-  if(l<6)return;
-  const m=Math.min(1,l/lim);AIM=[dx/l,dy/l];aimFromStick=true;aimPointer=null;
-  if(m>=.22)aimStickMoved=true;
-  aimKnob.style.transform=`translate(${dx/l*lim*m}px,${dy/l*lim*m}px)`;
+  if(!aimStickOrigin||e.pointerId!==aimStickPointer)return;
+  const b=aimJoy.getBoundingClientRect();
+  const px=e.clientX-b.left,py=e.clientY-b.top;
+  const dx=px-aimStickOrigin.x,dy=py-aimStickOrigin.y,l=Math.hypot(dx,dy);
+  if(l>=6){
+    AIM=[dx/l,dy/l];aimFromStick=true;aimPointer=null;
+  }
+  if(l>=10)aimStickMoved=true;
+  const scale=l>aimStickLimit?aimStickLimit/l:1;
+  aimKnob.style.left=`${aimStickOrigin.x+dx*scale}px`;
+  aimKnob.style.top=`${aimStickOrigin.y+dy*scale}px`;
 }
 function traceAimEndpoint(originX,originY,angle,maxRange){
   // La mira rappresenta sempre la portata reale del colpo, mai la distanza del puntatore.
@@ -1590,30 +1690,67 @@ $('c').addEventListener('pointermove',e=>{if(state=='fight'&&e.pointerType==='mo
 $('c').addEventListener('pointerdown',e=>{if(state=='fight'&&e.pointerType==='mouse'&&e.button===0){setAimFromPoint(e.clientX,e.clientY);fire(A,aimAngle())}});
 $('c').addEventListener('contextmenu',e=>e.preventDefault());
 const joy=$('joy'),knob=$('knob'),aimJoy=$('aimJoy'),aimKnob=$('aimKnob');
-const drag=e=>{
-  const b=joy.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,lim=Math.min(b.width,b.height)*.34;
-  let x=e.clientX-cx,y=e.clientY-cy,l=Math.hypot(x,y)||1,m=Math.min(1,l/lim);
-  J=[x/l*m,y/l*m];knob.style.transform=`translate(${J[0]*lim}px,${J[1]*lim}px)`;
-};
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);drag(e)});
-joy.addEventListener('pointermove',e=>{if(joy.hasPointerCapture(e.pointerId))drag(e)});
-const resetMoveStick=()=>{J=[0,0];knob.style.transform=''};
-joy.addEventListener('pointerup',resetMoveStick);joy.addEventListener('pointercancel',resetMoveStick);joy.addEventListener('lostpointercapture',resetMoveStick);
-aimJoy.addEventListener('pointerdown',e=>{
-  e.preventDefault();aimStickActive=true;aimStickMoved=false;
-  aimJoy.setPointerCapture(e.pointerId);updateAimStick(e);
+let moveStickPointer=null,moveStickOrigin=null,moveStickLimit=72;
+let aimStickPointer=null,aimStickOrigin=null,aimStickLimit=72;
+function stickPoint(e,el){
+  const b=el.getBoundingClientRect();
+  return {x:e.clientX-b.left,y:e.clientY-b.top};
+}
+function showStick(el,knobEl,origin){
+  el.classList.add('stick-active');
+  el.style.setProperty('--stick-x',`${origin.x}px`);
+  el.style.setProperty('--stick-y',`${origin.y}px`);
+  knobEl.style.left=`${origin.x}px`;
+  knobEl.style.top=`${origin.y}px`;
+  knobEl.style.transform='translate(-50%,-50%)';
+}
+function hideStick(el,knobEl){
+  el.classList.remove('stick-active');
+  el.style.removeProperty('--stick-x');el.style.removeProperty('--stick-y');
+  knobEl.style.left='';knobEl.style.top='';knobEl.style.transform='';
+}
+function moveStick(e){
+  if(!moveStickOrigin||e.pointerId!==moveStickPointer)return;
+  const p=stickPoint(e,joy),dx=p.x-moveStickOrigin.x,dy=p.y-moveStickOrigin.y;
+  const l=Math.hypot(dx,dy),scale=l>moveStickLimit?moveStickLimit/l:1;
+  J=l>0?[dx/l*Math.min(1,l/moveStickLimit),dy/l*Math.min(1,l/moveStickLimit)]:[0,0];
+  knob.style.left=`${moveStickOrigin.x+dx*scale}px`;
+  knob.style.top=`${moveStickOrigin.y+dy*scale}px`;
+}
+joy.addEventListener('pointerdown',e=>{
+  if(state!=='fight'||moveStickPointer!==null)return;
+  e.preventDefault();moveStickPointer=e.pointerId;joy.setPointerCapture(e.pointerId);
+  moveStickOrigin=stickPoint(e,joy);
+  moveStickLimit=Math.max(48,Math.min(82,Math.min(joy.clientWidth,joy.clientHeight)*.24));
+  J=[0,0];showStick(joy,knob,moveStickOrigin);moveStick(e);
 });
-aimJoy.addEventListener('pointermove',e=>{if(aimJoy.hasPointerCapture(e.pointerId))updateAimStick(e)});
-function finishAimStick(cancelled=false){
-  if(!aimStickActive)return;
+joy.addEventListener('pointermove',moveStick);
+function resetMoveStick(e){
+  if(e&&moveStickPointer!==null&&e.pointerId!==moveStickPointer)return;
+  moveStickPointer=null;moveStickOrigin=null;J=[0,0];hideStick(joy,knob);
+}
+joy.addEventListener('pointerup',resetMoveStick);
+joy.addEventListener('pointercancel',resetMoveStick);
+joy.addEventListener('lostpointercapture',resetMoveStick);
+aimJoy.addEventListener('pointerdown',e=>{
+  if(state!=='fight'||aimStickPointer!==null)return;
+  e.preventDefault();aimStickPointer=e.pointerId;aimStickActive=true;aimStickMoved=false;
+  aimJoy.setPointerCapture(e.pointerId);aimStickOrigin=stickPoint(e,aimJoy);
+  aimStickLimit=Math.max(48,Math.min(82,Math.min(aimJoy.clientWidth,aimJoy.clientHeight)*.24));
+  showStick(aimJoy,aimKnob,aimStickOrigin);updateAimStick(e);
+});
+aimJoy.addEventListener('pointermove',updateAimStick);
+function finishAimStick(e,cancelled=false){
+  if(!aimStickActive|| (e&&aimStickPointer!==null&&e.pointerId!==aimStickPointer))return;
   const shouldFire=!cancelled&&aimStickMoved&&state==='fight';
-  aimStickActive=false;aimStickMoved=false;aimKnob.style.transform='';
-  // Un solo colpo nella direzione scelta quando si rilascia la levetta.
+  aimStickActive=false;aimStickMoved=false;aimStickPointer=null;aimStickOrigin=null;
+  hideStick(aimJoy,aimKnob);
+  // Rilascia per sparare nella direzione del trascinamento, come richiesto.
   if(shouldFire)fire(A,aimAngle());
 }
-aimJoy.addEventListener('pointerup',()=>finishAimStick(false));
-aimJoy.addEventListener('pointercancel',()=>finishAimStick(true));
-aimJoy.addEventListener('lostpointercapture',()=>finishAimStick(true));
+aimJoy.addEventListener('pointerup',e=>finishAimStick(e,false));
+aimJoy.addEventListener('pointercancel',e=>finishAimStick(e,true));
+aimJoy.addEventListener('lostpointercapture',e=>finishAimStick(e,true));
 
 function resizeArenaCanvas(){
   const canvas=$('c'), game=$('game');
